@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Настя и волшебный мир</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{height:100vh;display:flex;align-items:center;justify-content:center;background:#1a1a2e;font-family:sans-serif;overflow:hidden;user-select:none}
+.game{position:relative;width:95%;max-width:560px;height:430px;background:#fdf6e3;border-radius:24px;box-shadow:0 20px 50px rgba(0,0,0,.5);overflow:hidden;border:4px solid #fff}
+.floor{position:absolute;bottom:0;width:100%;height:95px;background:#d4a373;border-top:4px solid #bc8a5f}
+.win{position:absolute;top:45px;left:40px;width:105px;height:125px;background:#81ecec;border:6px solid #8d6e63;border-radius:8px}
+.win::after{content:'';position:absolute;top:0;left:50%;width:4px;height:100%;background:#8d6e63}
+.win::before{content:'';position:absolute;top:50%;left:0;width:100%;height:4px;background:#8d6e63}
+.poster{position:absolute;top:55px;right:40px;width:80px;height:100px;background:#a29bfe;border:4px solid #fff;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:28px}
+.overlay{position:absolute;inset:0;background:rgba(20,20,35,.65);backdrop-filter:blur(2px);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:25px;text-align:center;z-index:30;transition:opacity .4s}
+.overlay h1{color:#fff;font-size:25px;line-height:1.35;margin-bottom:25px;text-shadow:0 4px 15px rgba(0,0,0,.7)}
+.btn{background:linear-gradient(135deg,#ff7675,#d63031);color:#fff;border:none;padding:14px 36px;font-size:20px;font-weight:700;border-radius:30px;cursor:pointer;box-shadow:0 8px 20px rgba(214,48,49,.45)}
+.banner{position:absolute;top:16px;left:50%;transform:translateX(-50%);background:rgba(34,34,34,.9);color:#fff;padding:8px 18px;border-radius:20px;font-size:15px;font-weight:700;z-index:20;white-space:nowrap;display:none}
+.nastya{position:absolute;bottom:52px;left:50%;transform:translateX(-50%);width:140px;height:210px;z-index:10;transition:all .5s}
+.walk{animation:walkAnim 3.2s ease-in-out forwards}
+@keyframes walkAnim{0%{left:50%;transform:translateX(-50%) scaleX(1)}25%{left:25%;transform:translateX(-50%) scaleX(-1)}50%{left:72%;transform:translateX(-50%) scaleX(1)}75%{left:32%;transform:translateX(-50%) scaleX(-1)}100%{left:35%;transform:translateX(-50%) scaleX(1)}}
+.bubble{position:absolute;top:-26px;right:-10px;background:#fff;padding:4px 10px;border-radius:14px;font-size:18px;box-shadow:0 4px 10px rgba(0,0,0,.15);display:none;animation:bob 1s infinite alternate}
+@keyframes bob{from{transform:translateY(0)}to{transform:translateY(-5px)}}
+.fly{animation:flyAnim 4.5s ease-in-out infinite alternate!important}
+@keyframes flyAnim{0%{left:30%;bottom:130px;transform:translateX(-50%) rotate(-12deg)}33%{left:70%;bottom:190px;transform:translateX(-50%) rotate(15deg)}66%{left:55%;bottom:110px;transform:translateX(-50%) rotate(-8deg)}100%{left:25%;bottom:180px;transform:translateX(-50%) rotate(10deg)}}
+.wand{position:absolute;bottom:42px;left:65%;width:46px;height:7px;background:#808e9b;border-radius:4px;border:1px solid #485460;transform:rotate(-18deg);z-index:8;display:none;transition:all .7s cubic-bezier(.34,1.56,.64,1)}
+.wand-hit{bottom:155px!important;left:43%!important;transform:rotate(-35deg) scale(1.15)!important;box-shadow:0 0 20px #ffeaa7,0 0 30px #fdcb6e}
+.paper{position:absolute;bottom:34px;left:63%;width:68px;height:44px;background:#fff;border:2px solid #dfe6e9;border-radius:4px;box-shadow:0 4px 10px rgba(0,0,0,.15);transform:rotate(8deg);z-index:9;cursor:pointer;display:none;align-items:center;justify-content:center;font-size:11px;color:#b2bec3;transition:all .8s ease-out}
+.paper.gone{transform:translate(220px,-320px) rotate(540deg) scale(.3);opacity:0;pointer-events:none}
+.act-btn{position:absolute;bottom:18px;left:50%;transform:translateX(-50%);background:linear-gradient(135deg,#6c5ce7,#a29bfe);color:#fff;border:none;padding:10px 26px;font-size:17px;font-weight:700;border-radius:24px;cursor:pointer;z-index:25;display:none;box-shadow:0 6px 18px rgba(108,92,231,.5)}
+.particle{position:absolute;font-size:26px;pointer-events:none;z-index:15;animation:floatP 3s ease-in-out infinite alternate}
+@keyframes floatP{0%{transform:translateY(0) scale(.9) rotate(-10deg)}100%{transform:translateY(-22px) scale(1.2) rotate(15deg)}}
+</style>
+</head>
+<body>
+<div class="game" id="box">
+  <div class="win"></div>
+  <div class="poster">✨🌙</div>
+  <div class="floor"></div>
+  <div class="banner" id="banner">Настя ищет что-то необычное...</div>
+  <div class="nastya" id="nastya">
+    <div class="bubble" id="bubble">🤔❓</div>
+    <svg width="140" height="210" viewBox="0 0 170 250">
+      <path d="M42 55 C42 15,128 15,128 55 L134 115 L36 115 Z" fill="#141414"/>
+      <rect x="77" y="95" width="16" height="20" fill="#ffd1b3"/>
+      <circle cx="85" cy="65" r="34" fill="#ffd1b3"/>
+      <path d="M48 62 C48 22,122 22,122 62 L126 112 L112 112 L110 62 Q85 72 60 62 L58 112 L44 112 Z" fill="#1c1c1c"/>
+      <circle cx="73" cy="67" r="4" fill="#222"/><circle cx="97" cy="67" r="4" fill="#222"/>
+      <path id="bL" d="M67 59 Q73 57 79 59" stroke="#1c1c1c" stroke-width="2" fill="none"/>
+      <path id="bR" d="M91 59 Q97 57 103 59" stroke="#1c1c1c" stroke-width="2" fill="none"/>
+      <ellipse cx="66" cy="75" rx="5" ry="3" fill="#ff9aa2" opacity=".7"/>
+      <ellipse cx="104" cy="75" rx="5" ry="3" fill="#ff9aa2" opacity=".7"/>
+      <path id="mouth" d="M78 81 Q85 88 92 81" stroke="#222" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+      <rect x="43" y="116" width="13" height="55" rx="6" fill="#ffd1b3"/>
+      <rect x="114" y="116" width="13" height="55" rx="6" fill="#ffd1b3"/>
+      <path d="M52 112 L118 112 L126 135 L114 138 L112 172 L58 172 L56 138 L44 135 Z" fill="#181818"/>
+      <path d="M58 172 L112 172 L116 204 L88 204 L85 188 L82 204 L54 204 Z" fill="#111"/>
+      <rect x="63" y="204" width="14" height="36" rx="6" fill="#ffd1b3"/>
+      <rect x="93" y="204" width="14" height="36" rx="6" fill="#ffd1b3"/>
+      <rect x="60" y="236" width="20" height="10" rx="5" fill="#222"/>
+      <rect x="90" y="236" width="20" height="10" rx="5" fill="#222"/>
+    </svg>
+  </div>
+  <div class="wand" id="wand"></div>
+  <div class="paper" id="paper" onclick="lift()">~~~</div>
+  <button class="act-btn" id="wBtn" onclick="magic()">Нажми на палочку</button>
+  <div class="overlay" id="start">
+    <h1>Давай поможем найти Насте волшебный мир?!</h1>
+    <button class="btn" onclick="go()">Начать</button>
+  </div>
+</div>
+<script>
+const g=id=>document.getElementById(id);
+function go(){
+  g('start').style.opacity='0';
+  setTimeout(()=>g('start').style.display='none',400);
+  g('banner').style.display='block';
+  g('bubble').style.display='block';
+  g('mouth').setAttribute('d','M79 83 Q85 80 91 83');
+  g('bL').setAttribute('d','M67 57 L79 60');
+  g('bR').setAttribute('d','M91 60 L103 57');
+  g('nastya').classList.add('walk');
+  setTimeout(()=>{
+    g('bubble').textContent='❗👀';
+    g('banner').textContent='Подними бумажку';
+    g('wand').style.display='block';
+    g('paper').style.display='flex';
+  },3200);
+}
+function lift(){
+  g('paper').classList.add('gone');
+  g('bubble').style.display='none';
+  g('banner').textContent='Под бумажкой маленькая серая палочка!';
+  setTimeout(()=>g('wBtn').style.display='block',500);
+}
+function magic(){
+  g('wBtn').style.display='none';
+  g('banner').textContent='Волшебство сработало! ✨';
+  g('wand').classList.add('wand-hit');
+  setTimeout(()=>{
+    g('wand').style.display='none';
+    g('mouth').setAttribute('d','M76 80 Q85 92 94 80');
+    g('bL').setAttribute('d','M67 58 Q73 54 79 58');
+    g('bR').setAttribute('d','M91 58 Q97 54 103 58');
+    g('nastya').classList.remove('walk');
+    g('nastya').classList.add('fly');
+    g('banner').textContent='Настя нашла волшебный мир! 🕊️✨';
+    const ic=['🕊️','✨','⭐','🐦','🌟','💫','🕊️','✨','⭐','🐦'];
+    const ps=[[18,12],[25,82],[55,15],[60,85],[15,48],[40,8],[38,90],[70,45],[22,30],[28,68]];
+    ps.forEach((p,i)=>{
+      const e=document.createElement('div');
+      e.className='particle';e.textContent=ic[i];
+      e.style.top=p[0]+'%';e.style.left=p[1]+'%';
+      e.style.animationDelay=(i*.25)+'s';
+      g('box').appendChild(e);
+    });
+  },750);
+}
+</script>
+</body>
+</html>
